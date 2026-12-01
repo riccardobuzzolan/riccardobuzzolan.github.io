@@ -1,0 +1,28 @@
+name: Privacy review diagnostics
+
+on:
+  push:
+    branches:
+      - review/privacy-security-2026-12-01
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - name: Print exact formatting patch
+        run: |
+          npx --no-install prettier --write assets/css/nav-lamp.css assets/js/nav-lamp.js privacy.html
+          git diff -- assets/css/nav-lamp.css assets/js/nav-lamp.js privacy.html
+      - name: Run existing tests
+        run: npm test
