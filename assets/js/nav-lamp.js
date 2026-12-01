@@ -10,7 +10,8 @@
   const lamp = document.createElement("span");
   lamp.className = "nav-lamp";
   lamp.setAttribute("aria-hidden", "true");
-  lamp.innerHTML = '<span class="lamp-cord"></span><span class="lamp-shade"></span><span class="lamp-beam"></span>';
+  lamp.innerHTML =
+    '<span class="lamp-cord"></span><span class="lamp-shade"></span><span class="lamp-beam"></span>';
   nav.classList.add("lamp-nav");
   nav.prepend(lamp);
 
@@ -19,7 +20,9 @@
   let frame = 0;
   const setActive = (link) => {
     if (!link) return;
-    links.forEach((item) => item.classList.toggle("lamp-active", item === link));
+    links.forEach((item) =>
+      item.classList.toggle("lamp-active", item === link),
+    );
     if (!desktop.matches) return;
     const bounds = nav.getBoundingClientRect();
     const target = link.getBoundingClientRect();
@@ -68,7 +71,9 @@
     selected = currentFromHash();
     if (!hovering) schedule(selected);
   });
-  window.addEventListener("resize", () => schedule(selected), { passive: true });
+  window.addEventListener("resize", () => schedule(selected), {
+    passive: true,
+  });
   desktop.addEventListener("change", () => schedule(selected));
   if (reducedMotion.matches) nav.classList.add("lamp-reduced-motion");
   schedule(selected);
@@ -78,7 +83,10 @@
   if (hero) {
     const panel = document.createElement("section");
     panel.className = "lamp-showcase";
-    panel.setAttribute("aria-label", "Esplora il portfolio con la lampada interattiva");
+    panel.setAttribute(
+      "aria-label",
+      "Esplora il portfolio con la lampada interattiva",
+    );
     panel.innerHTML = `
       <div class="lamp-showcase-links">
         <a href="#formazione">Formazione</a>
@@ -195,11 +203,27 @@
       const nx = -uy;
       const ny = ux;
       return (
-        "M " + fmt(sx + nx * near) + " " + fmt(sy + ny * near) +
-        " L " + fmt(tx + nx * far) + " " + fmt(ty + ny * far) +
-        " Q " + fmt(tx + ux * 26) + " " + fmt(ty + uy * 26) +
-        " " + fmt(tx - nx * far) + " " + fmt(ty - ny * far) +
-        " L " + fmt(sx - nx * near) + " " + fmt(sy - ny * near) + " Z"
+        "M " +
+        fmt(sx + nx * near) +
+        " " +
+        fmt(sy + ny * near) +
+        " L " +
+        fmt(tx + nx * far) +
+        " " +
+        fmt(ty + ny * far) +
+        " Q " +
+        fmt(tx + ux * 26) +
+        " " +
+        fmt(ty + uy * 26) +
+        " " +
+        fmt(tx - nx * far) +
+        " " +
+        fmt(ty - ny * far) +
+        " L " +
+        fmt(sx - nx * near) +
+        " " +
+        fmt(sy - ny * near) +
+        " Z"
       );
     };
     const drawLight = () => {
@@ -233,7 +257,10 @@
       pool.setAttribute("cy", fmt(current.y));
       ambient.setAttribute("cx", fmt(current.x + 22));
       ambient.setAttribute("cy", fmt(current.y));
-      if (Math.abs(target.x - current.x) + Math.abs(target.y - current.y) > 0.55) {
+      if (
+        Math.abs(target.x - current.x) + Math.abs(target.y - current.y) >
+        0.55
+      ) {
         beamFrame = requestAnimationFrame(drawLight);
       }
     };
@@ -246,12 +273,18 @@
       const linkRect = link.getBoundingClientRect();
       if (!panelRect.width || !panelRect.height) return;
       target.x = clamp(
-        ((linkRect.left + linkRect.width / 2 - panelRect.left) / panelRect.width) * 1000,
-        80, 440,
+        ((linkRect.left + linkRect.width / 2 - panelRect.left) /
+          panelRect.width) *
+          1000,
+        80,
+        440,
       );
       target.y = clamp(
-        ((linkRect.top + linkRect.height / 2 - panelRect.top) / panelRect.height) * 345,
-        43, 302,
+        ((linkRect.top + linkRect.height / 2 - panelRect.top) /
+          panelRect.height) *
+          345,
+        43,
+        302,
       );
       requestLight();
     };
@@ -269,22 +302,38 @@
       });
       link.addEventListener("click", () => activate(link));
     });
-    panel.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch") return;
-      const rect = panel.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      pointerInside = true;
-      target.x = clamp(((event.clientX - rect.left) / rect.width) * 1000, 80, 440);
-      target.y = clamp(((event.clientY - rect.top) / rect.height) * 345, 43, 302);
-      requestLight();
-    }, { passive: true });
+    panel.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        const rect = panel.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        pointerInside = true;
+        target.x = clamp(
+          ((event.clientX - rect.left) / rect.width) * 1000,
+          80,
+          440,
+        );
+        target.y = clamp(
+          ((event.clientY - rect.top) / rect.height) * 345,
+          43,
+          302,
+        );
+        requestLight();
+      },
+      { passive: true },
+    );
     panel.addEventListener("pointerleave", () => {
       pointerInside = false;
       aimAtLink(activeChoice);
     });
-    window.addEventListener("resize", () => {
-      if (!pointerInside) aimAtLink(activeChoice);
-    }, { passive: true });
+    window.addEventListener(
+      "resize",
+      () => {
+        if (!pointerInside) aimAtLink(activeChoice);
+      },
+      { passive: true },
+    );
     activate(choices[0]);
   }
 })();
