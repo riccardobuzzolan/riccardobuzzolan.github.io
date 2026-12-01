@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  format:
+  browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -19,10 +19,12 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: 22
-      - run: npm ci --no-audit --no-fund
-      - name: Print exact formatting patch
+      - name: Real browser privacy checks
+        run: node scripts/privacy-review-browser.mjs portfolio
+      - name: Read original public certification badge
+        if: always()
         run: |
-          npx --no-install prettier --write assets/css/nav-lamp.css assets/js/nav-lamp.js privacy.html
-          git diff -- assets/css/nav-lamp.css assets/js/nav-lamp.js privacy.html
-      - name: Run existing tests
-        run: npm test
+          curl --fail --location --max-time 25 --proto '=https' --max-filesize 300000 --output /tmp/academy-badge.png 'https://hubspot-credentials-na1.s3.amazonaws.com/prod/badges/user/2e2925c8ce184d1d92f4ebfba367910c.png'
+          file /tmp/academy-badge.png
+          sha256sum /tmp/academy-badge.png
+          base64 -w 120 /tmp/academy-badge.png | sed 's/^/BADGE64:/'

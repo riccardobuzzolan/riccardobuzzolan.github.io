@@ -161,11 +161,23 @@
     const raw = JSON.stringify({ external: allow, at: chosenAt, version: 2 });
     try {
       lastStored = localStorage.getItem(KEY);
+    } catch {
+      /* The session can still use a new choice. */
+    }
+    try {
       localStorage.setItem(KEY, raw);
       lastStored = raw;
       sessionOnly = false;
     } catch {
       sessionOnly = true;
+      if (!allow) {
+        try {
+          localStorage.removeItem(KEY);
+          lastStored = null;
+        } catch {
+          /* Storage is unavailable; the current page stays denied. */
+        }
+      }
     }
     apply();
     banner.hidden = true;

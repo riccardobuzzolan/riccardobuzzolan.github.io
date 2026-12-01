@@ -188,3 +188,11 @@
 .site-privacy-buttons button[hidden] {
   display: none !important;
 }
+
+/* Keep the consent controls inside the viewport, including the policy page. */
+.site-privacy {
+  box-sizing: border-box;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
