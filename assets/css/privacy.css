@@ -185,4 +185,6 @@
   color: #2a3c32;
   border-color: #dbe4de;
 }
-.site-privacy-buttons button[hidden] { display: none !important; }
+.site-privacy-buttons button[hidden] {
+  display: none !important;
+}
