@@ -16,23 +16,38 @@
   if (!banner) return;
 
   let choice = null;
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (
-      saved &&
-      typeof saved.external === "boolean" &&
-      Number.isFinite(saved.at) &&
-      saved.at <= Date.now() &&
-      Date.now() - saved.at < AGE
-    )
-      choice = saved.external;
-  } catch {
-    /* Disabled browser storage: consent must be requested again. */
+  let chosenAt = 0;
+  let expiryTimer;
+  function readChoice() {
+    choice = null;
+    chosenAt = 0;
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (
+        saved &&
+        typeof saved.external === "boolean" &&
+        Number.isFinite(saved.at) &&
+        saved.at <= Date.now() &&
+        Date.now() - saved.at < AGE
+      ) {
+        if (!saved.external || saved.version === 2) {
+          choice = saved.external;
+          chosenAt = saved.at;
+        }
+      }
+    } catch {
+      /* Unavailable storage: fail closed. */
+    }
   }
+  readChoice();
 
   function open() {
     banner.hidden = false;
     if (input) input.checked = choice === true;
+    if (choices) choices.hidden = true;
+    if (save) save.hidden = true;
+    if (accept) accept.hidden = false;
+    customize?.setAttribute("aria-expanded", "false");
     reject?.focus();
   }
   function showPlaceholder(frame) {
@@ -78,22 +93,62 @@
       }
       video.style.visibility = allowed ? "" : "hidden";
     });
+    document.querySelectorAll("img[data-privacy-src]").forEach((image) => {
+      if (allowed && !image.hasAttribute("src"))
+        image.setAttribute("src", image.dataset.privacySrc);
+      else if (!allowed) image.removeAttribute("src");
+    });
     document.dispatchEvent(
       new CustomEvent("siteprivacy:changed", { detail: { external: allowed } }),
     );
   }
+  function scheduleExpiry() {
+    clearTimeout(expiryTimer);
+    if (choice !== null) {
+      expiryTimer = setTimeout(
+        checkExpiry,
+        Math.max(0, Math.min(2147483647, chosenAt + AGE - Date.now())),
+      );
+    }
+  }
+  function checkExpiry() {
+    if (
+      choice !== null &&
+      (Date.now() < chosenAt || Date.now() - chosenAt >= AGE)
+    ) {
+      choice = null;
+      chosenAt = 0;
+      apply();
+      open();
+    }
+    scheduleExpiry();
+  }
+  window.addEventListener("storage", (event) => {
+    if (event.key !== KEY && event.key !== null) return;
+    readChoice();
+    apply();
+    if (choice === null) open();
+    else banner.hidden = true;
+    scheduleExpiry();
+  });
+  window.addEventListener("pageshow", checkExpiry);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkExpiry();
+  });
   function choose(allow) {
     choice = allow;
+    chosenAt = Date.now();
     try {
       localStorage.setItem(
         KEY,
-        JSON.stringify({ external: allow, at: Date.now() }),
+        JSON.stringify({ external: allow, at: chosenAt, version: 2 }),
       );
     } catch {
       /* Session choice still applies. */
     }
     apply();
     banner.hidden = true;
+    scheduleExpiry();
   }
   accept?.addEventListener("click", () => choose(true));
   reject?.addEventListener("click", () => choose(false));
@@ -110,5 +165,6 @@
     .querySelectorAll("[data-privacy-open]")
     .forEach((button) => button.addEventListener("click", open));
   apply();
-  if (choice === null) banner.hidden = false;
+  if (choice === null) open();
+  scheduleExpiry();
 })();
