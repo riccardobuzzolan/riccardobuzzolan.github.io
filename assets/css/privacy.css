@@ -177,3 +177,22 @@
     min-height: 180px;
   }
 }
+
+/* Equal prominence for the initial consent choices. */
+.site-privacy-buttons #sitePrivacyReject,
+.site-privacy-buttons #sitePrivacyAccept {
+  background: #f0f3f1;
+  color: #2a3c32;
+  border-color: #dbe4de;
+}
+.site-privacy-buttons button[hidden] {
+  display: none !important;
+}
+
+/* Keep the consent controls inside the viewport, including the policy page. */
+.site-privacy {
+  box-sizing: border-box;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}

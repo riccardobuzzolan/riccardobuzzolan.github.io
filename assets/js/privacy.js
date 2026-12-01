@@ -16,24 +16,66 @@
   if (!banner) return;
 
   let choice = null;
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (
-      saved &&
-      typeof saved.external === "boolean" &&
-      Number.isFinite(saved.at) &&
-      saved.at <= Date.now() &&
-      Date.now() - saved.at < AGE
-    )
-      choice = saved.external;
-  } catch {
-    /* Disabled browser storage: consent must be requested again. */
+  let chosenAt = 0;
+  let expiryTimer;
+  let sessionOnly = false;
+  let lastStored = null;
+
+  function isCurrent(at) {
+    return Number.isFinite(at) && at <= Date.now() && Date.now() - at < AGE;
   }
 
-  function open() {
+  function readChoice(force = false) {
+    let raw;
+    try {
+      raw = localStorage.getItem(KEY);
+    } catch {
+      if (sessionOnly && !force && isCurrent(chosenAt)) return;
+      choice = null;
+      chosenAt = 0;
+      sessionOnly = false;
+      return;
+    }
+    if (sessionOnly && !force && raw === lastStored && isCurrent(chosenAt))
+      return;
+    lastStored = raw;
+    sessionOnly = false;
+    choice = null;
+    chosenAt = 0;
+    try {
+      const saved = JSON.parse(raw || "null");
+      if (
+        saved &&
+        typeof saved.external === "boolean" &&
+        isCurrent(saved.at) &&
+        (!saved.external || saved.version === 2)
+      ) {
+        choice = saved.external;
+        chosenAt = saved.at;
+        return;
+      }
+    } catch {
+      /* Invalid choice: fail closed. */
+    }
+    if (raw !== null) {
+      try {
+        if (localStorage.getItem(KEY) === raw) localStorage.removeItem(KEY);
+        lastStored = null;
+      } catch {
+        /* Invalid choice stays inactive if storage cannot be cleared. */
+      }
+    }
+  }
+  readChoice();
+
+  function open(focus = true) {
     banner.hidden = false;
     if (input) input.checked = choice === true;
-    reject?.focus();
+    if (choices) choices.hidden = true;
+    if (save) save.hidden = true;
+    if (accept) accept.hidden = false;
+    customize?.setAttribute("aria-expanded", "false");
+    if (focus) reject?.focus();
   }
   function showPlaceholder(frame) {
     const existing = frame.nextElementSibling;
@@ -82,18 +124,59 @@
       new CustomEvent("siteprivacy:changed", { detail: { external: allowed } }),
     );
   }
+  function scheduleExpiry() {
+    clearTimeout(expiryTimer);
+    if (choice !== null) {
+      expiryTimer = setTimeout(
+        refreshChoice,
+        Math.max(0, Math.min(2147483647, chosenAt + AGE - Date.now())),
+      );
+    }
+  }
+  function refreshChoice(force = false) {
+    const previous = choice;
+    readChoice(force);
+    if (previous !== choice) {
+      apply();
+      if (choice === null) open(false);
+      else banner.hidden = true;
+    }
+    scheduleExpiry();
+  }
+  window.addEventListener("storage", (event) => {
+    if (event.key === KEY || event.key === null) refreshChoice(true);
+  });
+  window.addEventListener("pageshow", () => refreshChoice());
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshChoice();
+  });
   function choose(allow) {
     choice = allow;
+    chosenAt = Date.now();
+    const raw = JSON.stringify({ external: allow, at: chosenAt, version: 2 });
     try {
-      localStorage.setItem(
-        KEY,
-        JSON.stringify({ external: allow, at: Date.now() }),
-      );
+      lastStored = localStorage.getItem(KEY);
     } catch {
-      /* Session choice still applies. */
+      /* The session can still use a new choice. */
+    }
+    try {
+      localStorage.setItem(KEY, raw);
+      lastStored = raw;
+      sessionOnly = false;
+    } catch {
+      sessionOnly = true;
+      if (!allow) {
+        try {
+          localStorage.removeItem(KEY);
+          lastStored = null;
+        } catch {
+          /* Storage is unavailable; the current page stays denied. */
+        }
+      }
     }
     apply();
     banner.hidden = true;
+    scheduleExpiry();
   }
   accept?.addEventListener("click", () => choose(true));
   reject?.addEventListener("click", () => choose(false));
@@ -110,5 +193,6 @@
     .querySelectorAll("[data-privacy-open]")
     .forEach((button) => button.addEventListener("click", open));
   apply();
-  if (choice === null) banner.hidden = false;
+  if (choice === null) open(false);
+  scheduleExpiry();
 })();
