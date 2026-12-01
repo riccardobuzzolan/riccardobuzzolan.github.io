@@ -65,6 +65,12 @@ try{
     check(await denied(),"initial denial "+width);
     check((await sources()).length===0,"initial external sources inert "+width);
     await checkLayout("home "+width);
+    if(site==="portfolio"){
+      check(await run("(()=>{const e=document.querySelector(\'.academy-badge img\');return e&&new URL(e.src).origin===location.origin})()"),"badge local without consent "+width);
+      await run("document.querySelector(\'.academy-badge img\').scrollIntoView({behavior:\'instant\',block:\'center\'})");
+      await until(()=>run("document.querySelector(\'.academy-badge img\').naturalWidth===666"),"local badge decoded");
+      check(true,"badge image loads without consent "+width);
+    }
     await run("window.scrollTo(0,document.body.scrollHeight)");await sleep(500);
     check(attempts.length===0,"no external network attempt before consent "+width);
     await click("sitePrivacyCustomize");

@@ -21,10 +21,20 @@ jobs:
           node-version: 22
       - name: Real browser privacy checks
         run: node scripts/privacy-review-browser.mjs portfolio
-      - name: Read original public certification badge
+      - name: Verify local certification badge checksum
         if: always()
         run: |
-          curl --fail --location --max-time 25 --proto '=https' --max-filesize 300000 --output /tmp/academy-badge.png 'https://hubspot-credentials-na1.s3.amazonaws.com/prod/badges/user/2e2925c8ce184d1d92f4ebfba367910c.png'
-          file /tmp/academy-badge.png
-          sha256sum /tmp/academy-badge.png
-          base64 -w 120 /tmp/academy-badge.png | sed 's/^/BADGE64:/'
+          echo '1d4b2e46f738fdd92e2996e986017e09fec0eddef274241f81949a0e8613f0d7  assets/images/hubspot-digital-marketing-certified.png' | sha256sum --check
+      - name: Print final formatting patch
+        if: always()
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install prettier --write index.html privacy.html assets/js/privacy.js
+          git diff -- index.html privacy.html assets/js/privacy.js
+      - name: Read public production response headers
+        if: always()
+        run: |
+          for url in 'https://riccardobuzzolan.github.io/' 'https://riccardo-buzzolan-portfolio.vercel.app/'; do
+            echo "$url"
+            curl --fail --silent --show-error --max-time 25 -I "$url" | grep -Ei '^(HTTP/|location:|content-security-policy:|strict-transport-security:|x-content-type-options:|referrer-policy:|permissions-policy:|x-frame-options:)' || true
+          done

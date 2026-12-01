@@ -120,11 +120,6 @@
       }
       video.style.visibility = allowed ? "" : "hidden";
     });
-    document.querySelectorAll("img[data-privacy-src]").forEach((image) => {
-      if (allowed && !image.hasAttribute("src"))
-        image.setAttribute("src", image.dataset.privacySrc);
-      else if (!allowed) image.removeAttribute("src");
-    });
     document.dispatchEvent(
       new CustomEvent("siteprivacy:changed", { detail: { external: allowed } }),
     );
