@@ -57,7 +57,10 @@ test("fiscal preview begins sooner and pastel accents stay in place", () => {
 });
 
 test("cached shark spine preserves the original projection and geometry", () => {
-  const script = readFileSync(new URL("../assets/js/ascii-sharks-hero.js", import.meta.url), "utf8");
+  const script = readFileSync(
+    new URL("../assets/js/ascii-sharks-hero.js", import.meta.url),
+    "utf8",
+  );
   const source = script.slice(
     script.indexOf("  function prepareSpine(sh)"),
     script.indexOf("  function drawOne(s)"),
