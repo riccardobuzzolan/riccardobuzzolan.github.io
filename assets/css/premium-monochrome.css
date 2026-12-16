@@ -365,9 +365,12 @@ button:focus-visible,
   color: #ffffff !important;
 }
 .footer .inner,
-.footer .inner a,
-.footer .inner button {
+.footer .inner a {
   color: #cecece;
+}
+.footer .inner button[data-privacy-open] {
+  color: #4b4b4b;
+  background-color: #efefef;
 }
 
 /* Film panoramico finale: riquadro pulito e ben separato. */
