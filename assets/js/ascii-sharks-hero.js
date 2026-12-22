@@ -592,36 +592,47 @@
   }
   // Project every ASCII cell onto the closest segment of the moving spine.
   // This matches how the supplied portfolio paints and flexes each shark.
-  function readSpine(sh, x, y) {
+  function prepareSpine(sh) {
     const joints = sh.spine;
-    let best = Infinity,
-      along = 0,
-      side = 0;
+    const segments = [];
     for (let i = 0; i < joints.length - 1; i++) {
       const p = joints[i],
         q = joints[i + 1];
       const dx = q.x - p.x,
         dy = q.y - p.y,
-        len2 = dx * dx + dy * dy;
+        len2 = dx * dx + dy * dy || 1;
+      segments.push({ x: p.x, y: p.y, dx, dy, len2, length: Math.sqrt(len2) });
+    }
+    return segments;
+  }
+
+  function readSpine(segments, length, x, y) {
+    let best = Infinity,
+      along = 0,
+      side = 0;
+    for (let i = 0; i < segments.length; i++) {
+      const { x: px, y: py, dx, dy, len2, length: segmentLength } = segments[i];
       const u = clamp(
-        ((x - p.x) * dx + (y - p.y) * dy) / (len2 || 1),
+        ((x - px) * dx + (y - py) * dy) / len2,
         i === 0 ? -1.12 : 0,
-        i === joints.length - 2 ? 3.95 : 1,
+        i === segments.length - 1 ? 3.95 : 1,
       );
-      const qx = p.x + u * dx,
-        qy = p.y + u * dy;
+      const qx = px + u * dx,
+        qy = py + u * dy;
       const vx = x - qx,
         vy = y - qy,
         d2 = vx * vx + vy * vy;
       if (d2 < best) {
         best = d2;
-        along = (i + u) / (joints.length - 1);
-        side = (vx * dy - vy * dx) / Math.sqrt(len2 || 1) / sh.L;
+        along = (i + u) / segments.length;
+        side = (vx * dy - vy * dx) / segmentLength / length;
       }
     }
     return { along, side, d2: best };
   }
   function drawOne(s) {
+    // Reuse the same segment geometry for all cells and sub-cell samples in this frame.
+    const segments = prepareSpine(s);
     let l = W,
       r = 0,
       top = H,
@@ -657,7 +668,7 @@
       for (let i = i0; i <= i1; i++) {
         const x = (i + 0.5) * cw,
           y = (j + 0.5) * ch;
-        const pos = readSpine(s, x, y);
+        const pos = readSpine(segments, s.L, x, y);
         if (pos.d2 > (s.L * 0.31) ** 2) continue;
         const at = pos.along,
           v = pos.side;
@@ -671,7 +682,7 @@
             [-0.3, 0.3],
             [0.3, 0.3],
           ]) {
-            const p = readSpine(s, x + ox * cw, y + oy * ch);
+            const p = readSpine(segments, s.L, x + ox * cw, y + oy * ch);
             if (shape(p.along, p.side, s.kind)) hits++;
           }
           cover = hits * 0.17;
