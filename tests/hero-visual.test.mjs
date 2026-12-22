@@ -100,9 +100,20 @@ test("cached shark spine preserves the original projection and geometry", () => 
     return { along, side, d2: best };
   }
   for (const spine of [
-    [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 40, y: 6 }],
-    [{ x: 4, y: 8 }, { x: 4, y: 8 }, { x: 14, y: 19 }],
-    Array.from({ length: 12 }, (_, i) => ({ x: i * 8, y: Math.sin(i / 3) * 13 })),
+    [
+      { x: 0, y: 0 },
+      { x: 20, y: 0 },
+      { x: 40, y: 6 },
+    ],
+    [
+      { x: 4, y: 8 },
+      { x: 4, y: 8 },
+      { x: 14, y: 19 },
+    ],
+    Array.from({ length: 12 }, (_, i) => ({
+      x: i * 8,
+      y: Math.sin(i / 3) * 13,
+    })),
   ]) {
     const shark = { spine, L: 100 };
     const segments = prepareSpine(shark);
