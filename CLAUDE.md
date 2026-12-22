@@ -31,10 +31,10 @@ Node: nessun `engines` nel package.json, la CI usa Node 22. In locale fnm usa qu
 - Font solo locali e di sistema (niente Google Fonts). Il video resta su thinkingods.com.
 - Quando cambia il portfolio, aggiornare anche Notion, Figma e ChatGPT (vedi `..\CLAUDE.md`).
 
-## Stato (18/12/2026)
+## Stato (22/12/2026)
 
-Clone pulito di main 87a43a7 (01/12/2026).
+Clone pulito di main e6416ff. Fuse il 22/12: PR #54 (cache della geometria dello squalo, contrasto del pulsante privacy) e PR #55 (CodeQL init e analyze a 4.39.7 insieme, gruppo Dependabot `codeql-action`). Chiuse #50 e #51, sostituite dalla #55. I branch remoti non sono stati cancellati.
 
 ## Prossimo intervento
 
-- Branch `audit/portfolio-20261216` (lavoro di ChatGPT del 16/12, nessuna PR): 2 commit su 5 file (`index.html`, `assets/css/premium-monochrome.css`, `assets/js/ascii-sharks-hero.js`, `package-lock.json`, `tests/hero-visual.test.mjs`). Il workflow Quality fallisce al passo "Check formatting" (verificato il 18/12), non per `cross-spawn` come diceva ChatGPT. Sistemare la formattazione su quel branch, poi aprire la PR.
+Da verificare. Restano da allineare Notion, Figma e ChatGPT (vedi `..\CLAUDE.md`).
