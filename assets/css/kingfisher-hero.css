@@ -304,22 +304,19 @@
   }
 }
 
-/* Panoramic footer video. */
+/* Panoramic footer video: full width, no frame. */
 .footer-video-comparison {
-  padding: 72px 28px 90px;
-  background: #fff;
+  padding: 0;
+  background: #152322;
 }
 .footer-film--framed {
   position: relative;
   width: 100%;
-  max-width: 1284px;
   aspect-ratio: 16 / 9;
-  margin: 0 auto;
+  max-height: 88vh;
+  margin: 0;
   overflow: hidden;
-  border: 1px solid #e1e5ec;
-  border-radius: 22px;
   background: #152322;
-  box-shadow: 0 25px 65px rgba(25, 39, 52, 0.1);
 }
 .footer-film-video {
   display: block;
@@ -329,11 +326,11 @@
   object-position: center;
 }
 @media (max-width: 760px) {
-  .footer-video-comparison {
-    padding: 52px 18px 60px;
-  }
   .footer-film--framed {
-    border-radius: 15px;
+    aspect-ratio: 4 / 5;
+  }
+  .footer-film-video {
+    object-position: 30% center;
   }
 }
 
