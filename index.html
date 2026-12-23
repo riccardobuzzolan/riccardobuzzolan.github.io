@@ -205,6 +205,7 @@
     <link rel="stylesheet" href="./assets/css/premium-monochrome.css" />
     <link rel="stylesheet" href="./assets/css/ascii-sharks-hero.css" />
     <link rel="stylesheet" href="./assets/css/nav-lamp.css" />
+    <link rel="stylesheet" href="./assets/css/contact-film.css" />
     <style id="hubspot-academy-badge-style">
       .footer .academy-badge {
         display: flex;
@@ -535,10 +536,22 @@
       </section>
 
       <section
-        class="contact section"
+        class="contact contact--film section"
         id="contatti"
         aria-labelledby="contatti-title"
       >
+        <div class="contact-film" aria-hidden="true">
+          <video
+            class="contact-film-video"
+            src="./assets/videos/tramonto-skyline.mp4"
+            data-ambient
+            muted
+            playsinline
+            loop
+            preload="auto"
+            tabindex="-1"
+          ></video>
+        </div>
         <div class="inner">
           <div class="contact-grid reveal">
             <div>
@@ -695,6 +708,7 @@
     <script src="./assets/js/main.js" defer></script>
     <script src="./assets/js/nav-lamp.js" defer></script>
     <script src="./assets/js/footer-film.js" defer></script>
+    <script src="./assets/js/ambient-video.js" defer></script>
     <script
       src="./assets/js/privacy.js"
       data-privacy-site="portfolio"
