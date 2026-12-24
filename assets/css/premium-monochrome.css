@@ -373,15 +373,10 @@ button:focus-visible,
   background-color: #efefef;
 }
 
-/* Film panoramico finale: riquadro pulito e ben separato. */
-.footer-video-comparison {
-  background: #f9f8f6;
-}
+/* Film panoramico finale: a tutta larghezza, senza riquadro. */
+.footer-video-comparison,
 .footer-film--framed {
-  border: 1px solid #e5e1dc;
-  border-radius: 16px;
   background: #171717;
-  box-shadow: 0 18px 55px rgba(17, 17, 17, 0.09);
 }
 
 /* Consenso e anteprime: sfondi sobri, contrasti espliciti. */
@@ -490,9 +485,6 @@ button:focus-visible,
   .section-head h2::after,
   .materie-copy h2::after {
     margin-top: 15px;
-  }
-  .footer-film--framed {
-    border-radius: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
