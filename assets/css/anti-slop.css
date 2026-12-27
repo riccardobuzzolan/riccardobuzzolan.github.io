@@ -1,0 +1,51 @@
+/* Pulizia anti AI slop: stesso stile del sito, senza ombre, gradienti e decorazioni. */
+
+/* Materie: righe con filetto, non quattro card arrotondate. */
+.subject-lines {
+  gap: 0 56px;
+}
+.subject-line,
+.subject-line:hover {
+  min-height: 0;
+  padding: 22px 0 26px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  transform: none;
+}
+
+/* "Sezione in lavorazione": testo semplice, non una pill. */
+.draft-label span {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Scadenze Fiscali e anteprime: niente ombre né angoli morbidi. */
+.fiscal-feature,
+.fiscal-feature-preview,
+.atlas-showcase-frame,
+.hero .hero-media {
+  border-radius: 0;
+  box-shadow: none;
+}
+.fiscal-feature-chrome {
+  background: transparent;
+}
+.hero .hero-media .hero-media-fallback {
+  background: #f3f1ed;
+}
+
+/* Banner privacy: riquadro piatto, senza icona decorativa. */
+.site-privacy {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* Il pannello del video ha regole con !important in ascii-sharks-hero.css. */
+.hero.hero--kingfisher > .hero-media {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
